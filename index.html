@@ -2,89 +2,398 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Diagnostic Lab Management System</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedTrack | Diagnostic Lab Management</title>
 
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            color: #183153;
-        }
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-        header {
-            background: #12345a;
-            color: white;
-            padding: 30px;
-            text-align: center;
-        }
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-        .container {
-            max-width: 850px;
-            margin: 50px auto;
-            padding: 30px;
-            background: white;
-            border-radius: 12px;
-            text-align: center;
-            box-shadow: 0 4px 15px #0001;
-        }
+body {
+    font-family: 'Inter', sans-serif;
+    background: #080f20;
+    color: #eef4ff;
+    min-height: 100vh;
+}
 
-        h2 {
-            color: #12345a;
-        }
+body::before {
+    content: "";
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    background: #0879ff;
+    filter: blur(180px);
+    opacity: .15;
+    top: -180px;
+    right: -100px;
+    z-index: -1;
+}
 
-        .status {
-            margin: 25px;
-            padding: 15px;
-            background: #e0f2fe;
-            border-radius: 8px;
-        }
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 7%;
+    border-bottom: 1px solid #ffffff12;
+}
 
-        footer {
-            text-align: center;
-            padding: 20px;
-            color: #64748b;
-        }
-    </style>
+.logo {
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.logo span {
+    color: #39baff;
+}
+
+.tag {
+    color: #91a6c8;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.live {
+    color: #5ce6ac;
+    font-size: 12px;
+    background: #12352e;
+    padding: 10px 16px;
+    border-radius: 30px;
+}
+
+.container {
+    width: 86%;
+    max-width: 1200px;
+    margin: 55px auto;
+}
+
+.hero {
+    margin-bottom: 38px;
+}
+
+.hero small {
+    color: #40bcff;
+    letter-spacing: 3px;
+    font-weight: 700;
+}
+
+.hero h1 {
+    font-size: clamp(30px, 5vw, 48px);
+    margin: 18px 0;
+    line-height: 1.2;
+}
+
+.hero h1 span {
+    color: #42baff;
+}
+
+.hero p {
+    color: #91a2bd;
+    line-height: 1.8;
+    max-width: 650px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.card {
+    background: linear-gradient(145deg, #17243b, #101a2d);
+    border: 1px solid #ffffff14;
+    border-radius: 18px;
+    padding: 25px;
+    transition: .3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    border-color: #39baff70;
+}
+
+.card-label {
+    color: #91a6c8;
+    font-size: 13px;
+}
+
+.card h2 {
+    font-size: 24px;
+    margin-top: 15px;
+}
+
+.card-icon {
+    font-size: 27px;
+    margin-bottom: 18px;
+}
+
+.blue {
+    color: #45baff;
+}
+
+.green {
+    color: #5ce6ac;
+}
+
+.yellow {
+    color: #ffd166;
+}
+
+.section-title {
+    font-size: 21px;
+    margin: 45px 0 20px;
+}
+
+.main-panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.scan-panel {
+    background: linear-gradient(145deg, #142e50, #101a2d);
+    border: 1px solid #298bff55;
+    border-radius: 20px;
+    padding: 30px;
+    text-align: center;
+}
+
+.scan-icon {
+    font-size: 65px;
+    margin: 22px;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.08); opacity: .7; }
+}
+
+.scan-panel p {
+    color: #9fb4d3;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+button {
+    background: linear-gradient(90deg, #087bff, #35baff);
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 25px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+button:hover {
+    transform: scale(1.04);
+    box-shadow: 0 5px 25px #168aff55;
+}
+
+.patient-panel {
+    background: #121e33;
+    border: 1px solid #ffffff14;
+    border-radius: 20px;
+    padding: 30px;
+}
+
+.patient-panel p {
+    color: #91a6c8;
+    margin-top: 15px;
+    font-size: 13px;
+}
+
+.status {
+    display: inline-block;
+    background: #26354c;
+    padding: 7px 12px;
+    border-radius: 20px;
+    color: #ffd166;
+    font-size: 11px;
+    margin-top: 20px;
+}
+
+.hardware {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    padding: 17px;
+    background: #ffffff08;
+    border-radius: 12px;
+}
+
+.hardware span:last-child {
+    color: #ffd166;
+    font-size: 12px;
+}
+
+footer {
+    border-top: 1px solid #ffffff15;
+    text-align: center;
+    padding: 30px;
+    color: #7589a8;
+    font-size: 12px;
+    margin-top: 70px;
+}
+
+@media(max-width: 750px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .main-panel {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        padding: 20px 5%;
+    }
+
+    .container {
+        width: 90%;
+        margin: 35px auto;
+    }
+}
+</style>
 </head>
 
 <body>
 
 <header>
-    <h1>DIAGNOSTIC LAB MANAGEMENT SYSTEM</h1>
-    <p>RFID-Based Patient Identification System</p>
+    <div>
+        <div class="logo">MED<span>TRACK</span> ✚</div>
+        <div class="tag">SMART DIAGNOSTIC LAB SYSTEM</div>
+    </div>
+    <div class="live">● SYSTEM UI PREVIEW</div>
 </header>
 
 <div class="container">
-    <h2>Welcome to Diagnostic Lab Management</h2>
 
-    <p>
-        An ESP32 and RFID-based system designed
-        to simplify patient identification and
-        diagnostic laboratory record management.
-    </p>
+    <section class="hero">
+        <small>HEALTHCARE MEETS TECHNOLOGY</small>
+        <h1>Smarter Patient<br>
+        <span>Identification.</span></h1>
+        <p>
+            An RFID-powered diagnostic laboratory management
+            system integrating ESP32, RC522 and MySQL
+            for efficient patient identification and
+            digital record management.
+        </p>
+    </section>
 
-    <div class="status">
-        <h3>System Overview</h3>
-        <p>RFID Reader: RC522</p>
-        <p>Microcontroller: ESP32</p>
-        <p>Database: MySQL</p>
-        <p>Application: Java JDBC</p>
+    <h3 class="section-title">System Overview</h3>
+
+    <div class="grid">
+
+        <div class="card">
+            <div class="card-icon blue">▣</div>
+            <div class="card-label">Hardware Module</div>
+            <h2>ESP32</h2>
+            <p class="tag">Microcontroller</p>
+        </div>
+
+        <div class="card">
+            <div class="card-icon green">⌁</div>
+            <div class="card-label">Identification</div>
+            <h2>RC522 RFID</h2>
+            <p class="tag">Card UID Detection</p>
+        </div>
+
+        <div class="card">
+            <div class="card-icon yellow">▤</div>
+            <div class="card-label">Database</div>
+            <h2>MySQL</h2>
+            <p class="tag">Patient Records</p>
+        </div>
+
     </div>
 
-    <h3>Patient Identification</h3>
-    <p>Scan an authorized RFID card using the hardware
-       system to identify a registered patient.</p>
+    <h3 class="section-title">Patient Identification</h3>
 
-    <p>Patient records will be retrieved through
-       the connected backend.</p>
+    <div class="main-panel">
+
+        <div class="scan-panel">
+            <h2>RFID Scanner</h2>
+            <div class="scan-icon">📡</div>
+            <p>
+                Present an authorized RFID card
+                near the RC522 reader to identify
+                a registered patient.
+            </p>
+
+            <button onclick="demoScan()">
+                TEST INTERFACE
+            </button>
+            <div id="scanResult" class="status">
+                Waiting for hardware integration
+            </div>
+        </div>
+
+        <div class="patient-panel">
+            <h2>Patient Information</h2>
+            <p>Patient Name: <strong>---</strong></p>
+            <p>Patient ID: <strong>---</strong></p>
+            <p>RFID UID: <strong>---</strong></p>
+            <p>Diagnostic Details: <strong>---</strong></p>
+
+            <div class="status">
+                No patient record loaded
+            </div>
+        </div>
+
+    </div>
+
+    <h3 class="section-title">Hardware & Software Connectivity</h3>
+
+    <div class="card">
+
+        <div class="hardware">
+            <strong>ESP32 Microcontroller</strong>
+            <span>Pending live connection</span>
+        </div>
+
+        <div class="hardware">
+            <strong>RC522 RFID Reader</strong>
+            <span>Pending live connection</span>
+        </div>
+
+        <div class="hardware">
+            <strong>Java JDBC Application</strong>
+            <span>Backend integration pending</span>
+        </div>
+
+        <div class="hardware">
+            <strong>MySQL Database</strong>
+            <span>Backend integration pending</span>
+        </div>
+
+    </div>
+
 </div>
 
 <footer>
-    <p>RFID-Based Diagnostic Lab Management System</p>
+    <p>MEDTRACK | RFID-BASED DIAGNOSTIC LAB MANAGEMENT SYSTEM</p>
+    <p style="margin-top:10px">
+        Smart Healthcare • RFID Technology • Database Management
+    </p>
 </footer>
+
+<script>
+function demoScan() {
+    document.getElementById("scanResult").innerText =
+        "Demo only – Connect RFID hardware to scan cards.";
+}
+</script>
 
 </body>
 </html>
