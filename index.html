@@ -181,6 +181,22 @@ header {
     line-height: 1.8;
 }
 
+input {
+    width: 100%;
+    margin-top: 20px;
+    padding: 14px;
+    border-radius: 9px;
+    border: 1px solid #ffffff30;
+    background: #080f20;
+    color: white;
+    font-size: 14px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #39baff;
+}
+
 button {
     background: linear-gradient(90deg, #087bff, #35baff);
     color: white;
@@ -199,6 +215,11 @@ button:hover {
     box-shadow: 0 5px 25px #168aff55;
 }
 
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
 .patient-panel {
     background: #121e33;
     border: 1px solid #ffffff14;
@@ -208,18 +229,66 @@ button:hover {
 
 .patient-panel p {
     color: #91a6c8;
-    margin-top: 15px;
+    margin-top: 18px;
     font-size: 13px;
+}
+
+.patient-panel strong {
+    color: #eef4ff;
 }
 
 .status {
     display: inline-block;
     background: #26354c;
-    padding: 7px 12px;
+    padding: 8px 13px;
     border-radius: 20px;
     color: #ffd166;
     font-size: 11px;
     margin-top: 20px;
+}
+
+.status.success {
+    background: #12352e;
+    color: #5ce6ac;
+}
+
+.status.error {
+    background: #482329;
+    color: #ff8585;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+    margin-top: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th {
+    color: #45baff;
+    text-align: left;
+    font-size: 12px;
+    padding: 15px;
+    border-bottom: 1px solid #ffffff20;
+}
+
+td {
+    color: #c5d3e8;
+    font-size: 12px;
+    padding: 16px 15px;
+    border-bottom: 1px solid #ffffff10;
+}
+
+tr:hover {
+    background: #ffffff08;
+}
+
+.completed {
+    color: #5ce6ac;
 }
 
 .hardware {
@@ -230,11 +299,13 @@ button:hover {
     padding: 17px;
     background: #ffffff08;
     border-radius: 12px;
+    gap: 10px;
 }
 
 .hardware span:last-child {
     color: #ffd166;
     font-size: 12px;
+    text-align: right;
 }
 
 footer {
@@ -263,6 +334,11 @@ footer {
         width: 90%;
         margin: 35px auto;
     }
+
+    .live {
+        font-size: 10px;
+        padding: 8px;
+    }
 }
 </style>
 </head>
@@ -271,10 +347,10 @@ footer {
 
 <header>
     <div>
-        <div class="logo">DIAGNO<span>LAB</span> </div>
+        <div class="logo">DIAGNO<span>LAB</span></div>
         <div class="tag">SMART DIAGNOSTIC LAB SYSTEM</div>
     </div>
-    <div class="live">● SYSTEM UI PREVIEW</div>
+    <div class="live">● API DASHBOARD</div>
 </header>
 
 <div class="container">
@@ -285,8 +361,8 @@ footer {
         <span>Identification.</span></h1>
         <p>
             An RFID-powered diagnostic laboratory management
-            system integrating ESP32, RC522 and MySQL
-            for efficient patient identification and
+            system integrating ESP32, RC522 and cloud database
+            technology for efficient patient identification and
             digital record management.
         </p>
     </section>
@@ -312,7 +388,7 @@ footer {
         <div class="card">
             <div class="card-icon yellow">▤</div>
             <div class="card-label">Database</div>
-            <h2>MySQL</h2>
+            <h2>TiDB Cloud</h2>
             <p class="tag">Patient Records</p>
         </div>
 
@@ -323,32 +399,59 @@ footer {
     <div class="main-panel">
 
         <div class="scan-panel">
+
             <h2>RFID Scanner</h2>
+
             <div class="scan-icon">📡</div>
+
             <p>
-                Present an authorized RFID card
-                near the RC522 reader to identify
-                a registered patient.
+                Enter an RFID UID to retrieve the registered
+                patient's information from the cloud database.
             </p>
 
-            <button onclick="demoScan()">
-                TEST INTERFACE
+            <input
+                type="text"
+                id="rfidInput"
+                placeholder="Enter RFID UID"
+                value="TEST_UID_001"
+            >
+
+            <button id="scanButton" onclick="scanPatient()">
+                LOOK UP PATIENT
             </button>
+
             <div id="scanResult" class="status">
-                Waiting for hardware integration
+                Waiting for patient lookup
             </div>
+
         </div>
 
         <div class="patient-panel">
-            <h2>Patient Information</h2>
-            <p>Patient Name: <strong>---</strong></p>
-            <p>Patient ID: <strong>---</strong></p>
-            <p>RFID UID: <strong>---</strong></p>
-            <p>Diagnostic Details: <strong>---</strong></p>
 
-            <div class="status">
+            <h2>Patient Information</h2>
+
+            <p>Patient Name: <strong id="patientName">---</strong></p>
+            <p>Patient ID: <strong id="patientId">---</strong></p>
+            <p>Age: <strong id="patientAge">---</strong></p>
+            <p>Gender: <strong id="patientGender">---</strong></p>
+            <p>RFID UID: <strong id="patientUid">---</strong></p>
+
+            <div id="patientStatus" class="status">
                 No patient record loaded
             </div>
+
+        </div>
+
+    </div>
+
+    <h3 class="section-title">Diagnostic Test History</h3>
+
+    <div class="card">
+
+        <div id="testHistory">
+            <p class="tag">
+                Patient test records will appear here after lookup.
+            </p>
         </div>
 
     </div>
@@ -359,22 +462,22 @@ footer {
 
         <div class="hardware">
             <strong>ESP32 Microcontroller</strong>
-            <span>Pending live connection</span>
+            <span>Hardware integration pending</span>
         </div>
 
         <div class="hardware">
             <strong>RC522 RFID Reader</strong>
-            <span>Pending live connection</span>
+            <span>Hardware integration pending</span>
         </div>
 
         <div class="hardware">
-            <strong>Java JDBC Application</strong>
-            <span>Backend integration pending</span>
+            <strong>Spring Boot REST API</strong>
+            <span style="color:#5ce6ac">API developed</span>
         </div>
 
         <div class="hardware">
-            <strong>MySQL Database</strong>
-            <span>Backend integration pending</span>
+            <strong>TiDB Cloud Database</strong>
+            <span style="color:#5ce6ac">Database connected</span>
         </div>
 
     </div>
@@ -389,10 +492,173 @@ footer {
 </footer>
 
 <script>
-function demoScan() {
-    document.getElementById("scanResult").innerText =
-        "Demo only – Connect RFID hardware to scan cards.";
+
+// Backend address.
+// This localhost address is for testing on the same computer.
+// Replace it with your deployed HTTPS backend URL after deployment.
+
+const API_BASE_URL = "http://localhost:8080";
+
+async function scanPatient() {
+
+    const rfidUid = document.getElementById("rfidInput").value.trim();
+
+    const scanResult = document.getElementById("scanResult");
+    const patientStatus = document.getElementById("patientStatus");
+    const scanButton = document.getElementById("scanButton");
+
+    if (!rfidUid) {
+        scanResult.innerText = "Please enter an RFID UID.";
+        scanResult.className = "status error";
+        return;
+    }
+
+    scanButton.disabled = true;
+    scanButton.innerText = "SEARCHING...";
+
+    scanResult.innerText = "Connecting to database...";
+    scanResult.className = "status";
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE_URL}/api/patients/by-rfid/${encodeURIComponent(rfidUid)}`
+        );
+
+        if (response.status === 404) {
+            throw new Error("No patient found for this RFID UID.");
+        }
+
+        if (!response.ok) {
+            throw new Error("Server error: " + response.status);
+        }
+
+        const patient = await response.json();
+
+        document.getElementById("patientName").innerText =
+            patient.name ?? "---";
+
+        document.getElementById("patientId").innerText =
+            patient.patientId ?? "---";
+
+        document.getElementById("patientAge").innerText =
+            patient.age ?? "---";
+
+        document.getElementById("patientGender").innerText =
+            patient.gender ?? "---";
+
+        document.getElementById("patientUid").innerText =
+            patient.rfidUid ?? "---";
+
+        patientStatus.innerText = "Patient record found";
+        patientStatus.className = "status success";
+
+        scanResult.innerText = "Patient identified successfully!";
+        scanResult.className = "status success";
+
+        displayTestHistory(patient.samples || []);
+
+    } catch (error) {
+
+        scanResult.innerText = error.message;
+        scanResult.className = "status error";
+
+        patientStatus.innerText = "Patient lookup failed";
+        patientStatus.className = "status error";
+
+        document.getElementById("patientName").innerText = "---";
+        document.getElementById("patientId").innerText = "---";
+        document.getElementById("patientAge").innerText = "---";
+        document.getElementById("patientGender").innerText = "---";
+        document.getElementById("patientUid").innerText = "---";
+
+        document.getElementById("testHistory").innerHTML =
+            '<p class="tag">No test records available.</p>';
+
+        console.error("Patient lookup error:", error);
+
+    } finally {
+
+        scanButton.disabled = false;
+        scanButton.innerText = "LOOK UP PATIENT";
+
+    }
 }
+
+function displayTestHistory(samples) {
+
+    const history = document.getElementById("testHistory");
+
+    if (!samples.length) {
+        history.innerHTML =
+            '<p class="tag">No diagnostic tests found for this patient.</p>';
+        return;
+    }
+
+    const table = document.createElement("table");
+
+    const thead = document.createElement("thead");
+    const headerRow = document.createElement("tr");
+
+    ["Sample ID", "Test Name", "Date", "Status", "Report"].forEach(label => {
+        const th = document.createElement("th");
+        th.innerText = label;
+        headerRow.appendChild(th);
+    });
+
+    thead.appendChild(headerRow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+
+    samples.forEach(sample => {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            sample.sampleId,
+            sample.testName,
+            sample.testDate,
+            sample.status,
+            sample.reportAvailable
+                ? (sample.reportReference || "Available")
+                : "Not available"
+        ];
+
+        values.forEach((value, index) => {
+
+            const cell = document.createElement("td");
+            cell.innerText = value ?? "---";
+
+            if (index === 3 && sample.status === "Completed") {
+                cell.className = "completed";
+            }
+
+            row.appendChild(cell);
+
+        });
+
+        tbody.appendChild(row);
+
+    });
+
+    table.appendChild(tbody);
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "table-wrapper";
+    wrapper.appendChild(table);
+
+    history.replaceChildren(wrapper);
+}
+
+// Press Enter to look up a patient.
+
+document.getElementById("rfidInput").addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        scanPatient();
+    }
+});
+
 </script>
 
 </body>
